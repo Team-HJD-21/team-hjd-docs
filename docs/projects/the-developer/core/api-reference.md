@@ -199,3 +199,11 @@ Editor에서는 저장과 복원을 같은 Play 안에서 시험합니다. App�
 ### Stage 1 최종 보스전
 
 `enableStage1BossFlow`가 켜진 Stage_1은 현재 점유 100%에서 입장 컷씬을 시작합니다. `StageProgress.CanEnterFinalBattle`은 현재 점유율을 사용하며 33%·66% 중간보스 생성이나 처치를 요구하지 않습니다. `EnterFinalBattleSceneAsync`는 같은 Match에 BossRoom을 Additive로 연결하고 실제 도착과 보스 HP 원본을 확인합니다. Stage_1은 도착 후 보스전 시작 상태를 저장하고 Confirm한 뒤 전투를 재개합니다. 시작 저장은 같은 Match의 보스전 재도전용입니다. 등록된 보스의 실제 HP 사망을 확인하면 성공 연출과 암전을 거쳐 승리를 확정하고 우주선으로 돌아갑니다.
+
+## 현재 Stage 설정과 복원 수명
+
+Stage 조립부는 직접 실행과 NGO Host에 같은 Stage ID·콘텐츠 버전·기본 난이도·난수 시드를 제공합니다. Host는 참가자를 고정하고 제작 연결을 확인합니다. Client는 수신한 설정을 같은 제작 검사로 대조한 뒤 준비를 알립니다.
+
+보스 시작 저장은 `SaveBossStartAsync`에서 별도 범위로 구성합니다. 보스 Scene의 Enemy, Match 난수, 참가자별 actor·weapon·loadout·movement-effects가 필수입니다. 필드·보스 복원은 현재 성장을 먼저 저장한 뒤 월드 상태를 적용합니다. Stage_1의 전체 필드 저장은 여전히 `world/weather` writer 연결이 필요합니다.
+
+`IProfileService`는 Backend 프로필 계약이며 현재 성장·토큰은 로컬 성장 저장을 사용합니다. Backend 호출자는 Scene·화면·App 수명에서 취소 토큰을 소유하고, 이전 Match의 늦은 응답을 버립니다. 화면의 재시작·허브·타이틀 이동은 초기화된 GameFlow 경로를 사용합니다.
