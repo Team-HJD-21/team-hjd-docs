@@ -35,3 +35,10 @@ title: Spaceship 씬 왕복
 ## Stage 1 진입과 제작 검증
 
 제품 Build Settings는 Startup 다음에 `Assets/Scenes/Gameplay/Stage_1.unity`를 사용합니다. 출격과 재시작은 Stage_1로 연결됩니다. Initial_Stage는 명시적 Editor 검사용입니다. 이동 가능 영역이나 장애물을 편집한 뒤에는 Stage_1의 `NavMeshSurface`를 다시 베이크하고, 타일맵 외곽 경계와 NavMesh 이동을 각각 확인하세요.
+
+
+## 우주선 내부 방 왕복
+
+우주선의 `SpaceshipRoomDoor`는 `PlayerFeetBox` 접촉에서 `roomOnRight`로 LeftRoom 또는 RightRoom을 선택합니다. 방 씬을 Build Settings에 등록하고 `ToSpaceshipDoor`를 배치하세요. 방을 Additive 로드한 뒤 Player와 카메라를 소유한 루트 `SpaceshipHubCompositionRoot`를 방으로 옮기고 우주선을 언로드합니다.
+
+방의 `SpaceshipReturnDoor`는 `AppRoot.PrepareRoomHubReturn`에 기존 Hub와 목적 문을 등록합니다. 우주선 조립부가 Hub를 인계받은 뒤 Player를 LeftDoor 또는 RightDoor 안쪽에 배치하고 방을 언로드합니다. `blackoutSeconds`로 암전·복귀 시간을 조절하며 씬 로드가 끝날 때까지 암전을 유지합니다. Player의 Rigidbody2D는 Hub 하위에 있어야 합니다.
