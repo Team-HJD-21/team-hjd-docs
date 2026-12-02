@@ -801,4 +801,9 @@ flowchart TD
 
 ## 필드 호버 사거리 표시
 
-터렛의 베이스·포신·발사대 Collider와 화면 기준 8px 여유로 호버를 판정합니다. 정보창을 열면 사거리 원이 약 0.8초 동안 중심에서 펼쳐지고 닫으면 같은 시간 동안 줄어듭니다. 최종 반경은 표시 snapshot의 `Range`를 읽습니다. Scene/Game의 사거리 Gizmo는 각 뷰의 Gizmos 설정에서 표시를 조절합니다.
+터렛의 베이스·포신·발사대 Collider와 화면 기준 8px 여유로 호버를 판정합니다. 커서 접촉 시 사거리 원이 약 0.8초 동안 펼쳐집니다. 커서가 벗어나도 최대 크기로 2초 유지한 뒤 약 0.8초 동안 줄어듭니다. 최종 반경은 표시 snapshot의 `Range`를 읽습니다. Scene/Game의 사거리 Gizmo는 각 뷰의 Gizmos 설정에서 표시를 조절합니다.
+
+
+## 전원 LED 조명
+
+`FieldTurretLedIndicator`는 잠금 상태를 먼저 확인합니다. 미해금은 회색과 소등, 해금 후 ON은 초록과 초록 Light2D, OFF·파괴는 빨강과 소등입니다. 켜진 채 냉각 중이면 초록을 유지합니다. 위치는 Turret_LED_Indicator의 Transform에서 조절합니다. `FieldTurretTreeMask`는 앞쪽 나무 실루엣에 포신·LED 마스크와 LED 조명의 Self Shadow를 적용합니다.
