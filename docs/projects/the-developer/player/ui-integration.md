@@ -82,3 +82,7 @@ I 상태창은 `PlayerAttack.TryGetCurrentWeaponStats(out PlayerWeaponStats)`와
 지도와 전체도는 확정 점유·해금된 점유 가능 셀·확보 진행 중인 셀·잠긴 셀을 구분합니다. 확보 진행은 Host의 실제 비율로 표시하며, 100%는 전체 Stage 1 점유가 완료됐을 때 표시합니다. Host 진단은 한 표본의 동시 확보·상실과 해당 revision을 함께 기록합니다.
 
 필드와 우주선의 개인 메뉴를 열어도 공유 월드 시간은 계속 흐릅니다. 일반 필드에서 우주선으로 이동할 때는 출입구를 사용합니다. 메뉴의 우주선 귀환 버튼은 복귀 오류 화면에서 제공합니다.
+
+## 레벨 보상 일괄 수령
+
+`PlayerBaseStats.TryClaimAllRewards()`는 달성한 미수령 레벨 보상을 한 번에 받습니다. `CanClaimAllRewards`와 `ClaimableRewardPoints`로 버튼 상태와 포인트를 읽습니다. 무기·스킬 토큰도 같은 수령 작업에서 `PlayerLevelTokenRewards`의 중복 방지 기록을 사용해 지급합니다. 레벨업 후 보상 수령을 해야 지급되며 재수령은 거부합니다.
