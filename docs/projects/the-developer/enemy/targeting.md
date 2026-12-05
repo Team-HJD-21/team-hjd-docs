@@ -40,4 +40,8 @@ MovingEnemyController는 능력 실행 중이거나 CheckCondition이 참이면 
 
 이동형 적의 `EnemyMovement`는 서버에서 NavMeshAgent에 경로 계산과 이동·회피를 맡깁니다. 일반 이동의 Rigidbody2D는 Kinematic이며 Client는 NetworkTransform을 읽습니다. 사거리 진입·능력 실행·타깃 부재 시 `Brake()`로 멈춥니다. 보스 돌진은 Agent를 끄고 Dynamic 물리 이동을 사용한 뒤 Agent 추적을 재개합니다.
 
+Troll, BattleTroll, Treant, GreenGolem, MushroomTreant, InfectiousMushroom은 프리팹의 스케일과 발 폭에 맞춘 개별 `NavMeshAgent.radius`를 사용합니다. Agent 반경은 무리의 회피 간격을, NavMesh 타입의 베이크 반경은 지형과 시설 주변의 보행 가능 영역을 정합니다.
+
+원본 `Docs/02_architecture/08_encounter/enemy-system-guide.md` · 게임 main 기준 `9ce9b9b19b5e26ff4084074b639f57dffaa65161`.
+
 `GetTargetProjectionDistance()`는 런타임과 시험 스폰의 목표 투영 거리를 제공합니다. 체크포인트는 복원 위치와 타깃에서 Agent 경로를 다시 계산하며 과거 경유점·정지 플래그 자료는 형식 호환을 위해 읽습니다.
