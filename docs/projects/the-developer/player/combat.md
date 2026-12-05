@@ -29,7 +29,9 @@ bool ConfigureShot(PlayerBullet bullet, Vector2 direction)
 1. 탄환 Collider는 Trigger로 처리되어 Rigidbody 충격량을 전달하지 않습니다.
 2. 첫 유효 충돌에서 피해 적용과 탄환 제거를 한 번만 수행해 중복 콜백 피해를 막습니다.
 3. Player/Bullet은 통과하고 적은 피해 후 제거합니다. 다른 장애물과 충돌하면 피해 대상이 아니어도 탄환을 제거합니다.
-4. Enemy 피해는 Host/Server 권한을 따릅니다. Cryo 감속은 현재 Monster의 별도 `MonsterSlowDebuff` 경로이며 Enemy에 자동 적용되지 않습니다.
+4. Enemy 피해는 Host/Server 권한을 따릅니다. `PlayerCryoSpray`는 Player 출처로 냉각 피해를 적용하고, 살아남은 적에는 `IAttackSlowEffectReceiver.TryApplySlow`를 호출합니다. 감속은 마지막 적중부터 1.5초 유지되며 재적중하면 기한이 갱신됩니다. 냉각 피해는 일반 반동과 파편을 생략하고 피해 숫자를 표시합니다. 감속이 적용되면 냉각 셰이딩이 유지되고 종료 후 원래 색으로 서서히 돌아옵니다.
+
+원본 `Docs/02_architecture/08_encounter/enemy-system-guide.md` · 게임 main 기준 `9ce9b9b19b5e26ff4084074b639f57dffaa65161`.
 
 이 내용은 현재 공개 탄환 API와 충돌 동작입니다. 실제 Initial Stage에서의 고속 탄환 통과 여부와 무기 외형은 별도 Unity 실행 검증으로 확인해야 합니다.
 
