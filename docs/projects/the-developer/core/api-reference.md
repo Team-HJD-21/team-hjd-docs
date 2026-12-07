@@ -207,3 +207,9 @@ Stage 조립부는 직접 실행과 NGO Host에 같은 Stage ID·콘텐츠 버�
 보스 시작 저장은 `SaveBossStartAsync`에서 별도 범위로 구성합니다. 보스 Scene의 Enemy, Match 난수, 참가자별 actor·weapon·loadout·movement-effects가 필수입니다. 필드·보스 복원은 현재 성장을 먼저 저장한 뒤 월드 상태를 적용합니다. Stage_1의 전체 필드 저장은 여전히 `world/weather` writer 연결이 필요합니다.
 
 `IProfileService`는 Backend 프로필 계약이며 현재 성장·토큰은 로컬 성장 저장을 사용합니다. Backend 호출자는 Scene·화면·App 수명에서 취소 토큰을 소유하고, 이전 Match의 늦은 응답을 버립니다. 화면의 재시작·허브·타이틀 이동은 초기화된 GameFlow 경로를 사용합니다.
+
+## 전장 XY 거리 비교
+
+`BattlefieldPoint.DistanceSquared(from, to)`와 `from.DistanceSquaredTo(to)`는 전장 XY 평면의 직선거리 제곱을 `double`로 반환합니다. 거리 한도와 비교할 때는 한도도 제곱하세요.
+
+원본 `Docs/02_architecture/01_core/core-api-usage.md` · 게임 main 기준 `b2912c10b4273973ab35753419b564fdc593e4b7`.
