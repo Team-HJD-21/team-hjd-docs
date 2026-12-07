@@ -23,6 +23,14 @@ void ApplyServerHit(EnemyNetworkController driver, EnemyHealth health, int damag
 
 체력 값은 자동 복제되지 않습니다. TakeDamage를 Client에서 직접 호출해도 메서드 자체가 권한을 검사하지 않으므로, 피해 호출 경계에서 서버 권한을 보장해야 합니다. Client의 직접 호출이 서버 RPC가 되거나 서버의 체력을 바꾼다고 해석하지 마세요.
 
+## BlackWolf의 피해와 감속
+
+BlackWolf의 `EnemyAssassinDamageRule`은 탐지 상태와 관계없이 `AttackSourceType.Player` 피해를 허용하며 `Turret`과 `Unknown`을 거부합니다. 탐지 상태는 서버에서 동기화하고 `StealthEnemyVisual`이 은신 표시에 사용합니다.
+
+플레이어 공격에서 감속을 적용하려면 `IAttackSlowEffectReceiver.TryApplySlow`에 Player 출처를 전달하세요. 감속 API는 별도의 HP 피해를 요구하지 않으며, BlackWolf는 비탐지 상태에서도 플레이어 공격에 감속될 수 있습니다. 서버에서 활성·생존·피격 가능 상태이고 필드가 진행 중이어야 합니다. 속도 배율은 0 초과 1 미만, 지속시간은 양수여야 합니다.
+
+원본 `Docs/02_architecture/08_encounter/stage1-enemy-content-guide.md` · 게임 main 기준 `b2912c10b4273973ab35753419b564fdc593e4b7`.
+
 ## Enemy가 대상에 주는 피해
 
 `EnemyAbility.TryUse()`는 활성·실행 중·쿨타임·CheckCondition과 Activate 성공을 확인합니다. `EnemyCloseRangeAbility`는 Turret에 `TargetableComponent.TryApplyDamage(int)`를 호출하고, Player에는 부모의 `PlayerInfo.TakeDamage(int)`를 호출합니다. 타깃을 찾지 못하거나 피해가 양수가 아니면 실패합니다. CU의 `ControlUnitHealth`가 제공하는 HealthChanged·Destroyed와 게임 종료 연결은 별도로 확인합니다.

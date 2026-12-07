@@ -59,6 +59,14 @@ Game Debugger의 **Squad Preset Order** 요청은 지정한 편성을 사용합�
 
 `SpawnBudgetPolicy.CalculateTotalBudget()`는 Core 지역 Grid의 점령 셀 비율에서 전체 예산을 계산합니다. Planner는 예산·배치 제약으로 명령을 만들고, Executor는 서버에서 생성에 성공한 결과만 분산 이력에 반영합니다.
 
+## Host 이벤트 편성과 밤 기습
+
+Host는 `EncounterRequest.ForEvent`에 편성 ID, 세트 수, 명시 위치와 원인 ID를 전달합니다. 세트 수는 양수여야 하며, 위치는 명시적인 `Immediate` origin이고 원인 ID는 비어 있지 않은 GUID여야 합니다. 이벤트 요청은 공통 권한·중복 검사와 위치 배치·실행을 사용하며, 일반 생산 예산과 환경의 편성 덮어쓰기를 적용하지 않습니다. 일반 지정 요청과 Game Debugger 요청에는 일반 예산과 환경 규칙이 적용됩니다. 환경 설정의 `budgetScale`은 마릿수 상한 `MaxCount`를 조절합니다.
+
+Stage_1 밤 기습은 미점유 셀에 있는 살아 있는 필드 플레이어를 대상으로 `AssassinSquad` 한 세트(BlackWolf 두 마리)를 요청합니다. 이 편성은 일반 자동 생산에서 제외됩니다. Host는 생성 전에 위치를 다시 확인하며, 일부라도 생성됐거나 실제 수량이 불명확하면 대체 위치에서 중복 시도하지 않습니다.
+
+원본 `Docs/02_architecture/08_encounter/encounter-spawn-origin-api.md` · 게임 main 기준 `b2912c10b4273973ab35753419b564fdc593e4b7`.
+
 ## 정적 Region의 스폰 허용
 
 지점을 `SpawnPointRegistry.Initialize(points)`로 등록한 뒤 Static Region snapshot으로 `InitializeRegionGroups(regionSnapshot)`을 호출합니다. XY 좌표의 셀에 지정된 Region ID로 묶으며 Grid 밖과 ID 0은 제외합니다. `SetRegionSpawnEnabled(regionId, enabled)`는 그룹의 스폰 허용 상태를 바꾸고 그룹이 없으면 false를 반환합니다. 개별적으로 차단된 지점은 Region을 다시 켜도 차단 상태를 유지합니다.
