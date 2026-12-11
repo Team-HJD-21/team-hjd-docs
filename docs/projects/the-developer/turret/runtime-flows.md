@@ -451,7 +451,7 @@ Missile은 적 수가 부족하면 첫 Target을 다른 발사 슬롯에서도 �
 
 목표 예약은 PoC `EnemyController.IsTargeted`를 사용한다. 최초 탐색과 비행 중 재탐색에서 이미 예약된 적을 제외하고 선택한 적을 `true`로 설정한다. 기존 `Monster.isTargeted`는 더 이상 참조하지 않는다. 비활성화와 프리팹 교체 및 발사 전 사거리 이탈에서는 `ReleaseUnlaunchedTargets()`로 발사 전 예약을 `false`로 되돌린다. 발사 후에는 각 LV 스크립트가 Target 슬롯을 비우므로 비행 중인 미사일의 예약은 터렛 종료로 해제하지 않는다. 미사일은 폭발 처리에서 자신의 목표 예약을 해제한다. 적이 부족할 때 같은 목표를 여러 발에 배정하는 기존 동작은 유지하며 bool 예약이므로 한 발이 먼저 해제하면 다른 발이 추적 중이어도 다시 선택될 수 있다. 복수 발사체 예약의 개수 및 외부 Destroy 정리는 후속 과제다. 이 속성은 로컬 상태이며 네트워크 동기화 값이 아니다.
 
-폭발 피해는 Collider의 부모까지 `EnemyHealth`를 조회하고 동일 적은 한 번만 피해를 적용한다. 기존 Enemy Tag 대신 EnemyHealth 존재 여부를 피해 대상으로 사용한다. 충돌 및 수명 종료가 겹쳐도 동일 미사일의 폭발 처리는 한 번만 수행한다. 발사체 이동과 피해 API를 연결한 PoC이며 터렛 및 발사체 전체의 네트워크 동기화나 권한 구조를 완성한 것은 아니다. Host에서 Network Spawn된 적을 대상으로 추적과 HP 감소 및 사망 Despawn을 검증해야 한다. 기존 Monster만 있는 적은 더 이상 이 피해 API로 체력이 감소하지 않는다.
+미사일은 적마다 가장 가까운 피격 Collider 표면까지의 거리를 기준으로 한 번만 피해를 적용한다. `fullDamageRadiusRatio` 이내에서는 전량을 적용하며 기본값은 폭발 반경의 50%다. 그 바깥에서는 폭발 가장자리의 피해 50%까지 선형으로 감소한다. 최종 피해를 정수로 반올림하고 `EnemyHealth.TryTakeDamage`에 `AttackSourceType.Turret`을 전달한다.
 
 ### 4.5 과열과 냉각
 
@@ -514,7 +514,7 @@ FieldTurretUpgradeResult rollback = turret.DowngradeUpgrade(upgradeDefinition);
 ```mermaid
 flowchart TD
     UI["FieldTurretTestController<br>Spec +1 / -1"] --> Base["FieldTurretBase<br>ApplyUpgrade / DowngradeUpgrade"]
-    Base --> Gate{"자동 활성화 미진행<br>비활성·냉각 완료?"}
+    Base --> Gate{"해금·생존·권한 확인?"}
     Gate -->|아니오| Reject["업그레이드 미적용"]
     Gate -->|예| Check["ID와 호환성 검사<br>선택 경로와 0~5단계 검사"]
     Check --> Power["FieldTurretActivationController<br>요구 전력 변경"]
@@ -531,8 +531,8 @@ flowchart TD
 - `DowngradeUpgrade`는 선택 경로를 한 단계 낮춘다. 0단계로 돌아오면 경로 선택을 해제해 반대 경로를 다시 선택할 수 있다.
 - 단계는 0~5로 Clamp한다. 경계에서 추가 요청은 `MinimumLevel` 또는 `MaximumLevel`을 반환하고 상태와 전력을 바꾸지 않는다. 기존 `AlreadyApplied` enum은 호환성을 위해 남겨두지만 이 경로에서는 반환하지 않는다.
 - 단계별 보정은 에셋의 1단계 보정 × 현재 단계로 재계산한다. 누적 덧셈을 되돌리는 방식이 아니므로 반복 왕복 시 사거리 오차가 쌓이지 않는다. `HasAppliedUpgrade(id)`는 현재 선택 경로에 1단계 이상 투자되어 있는지를 뜻한다.
-- 세부 업그레이드는 비활성 상태이며 냉각이 끝나야 가능하다. 활성 중에는 `RequiresDeactivation`, 꺼진 냉각 중에는 `CoolingDown`, 자동 활성화 중에는 `AutoActivationInProgress`로 거부한다.
-- 업그레이드는 꺼진 터렛의 요구 전력만 바꾼다. 실제 예약과 전력 부족 검사는 다음 활성화 요청에서 수행한다.
+- 해금·생존·권한과 분기 한도를 충족하면 가동·냉각·자동 활성화 중에도 세부 업그레이드를 적용한다.
+- 가동 중에는 새 요구 전력으로 예약을 조정한다. 추가 전력이 부족하면 강화는 적용하며 터렛은 정지하고 기존 전력은 회수 대기로 이동한다.
 - 최종 Damage와 Power 및 Range는 0 미만으로 내려가지 않는다. Clamp된 최종값에서 보정량을 빼지 않고 원본 수치와 현재 단계로 다시 계산하므로 0단계에서 원래 수치로 복귀한다. 별도 최대 능력치 상한은 아직 없다.
 - 외부 조회에는 `EffectiveDamage`, `EffectivePower`, `EffectiveRange`를 사용한다.
 - 상승 성공 시 `UpgradeApplied`가 발생하고 하락 성공 시 `UpgradeDowngraded`가 발생한다. 두 경우 모두 `SnapshotChanged`가 발생한다. 스냅샷은 `SelectedUpgradeId`와 `UpgradeLevel`을 제공한다.
@@ -561,7 +561,7 @@ if (catalog.TryGetPrevious(turret.Definition, out FieldTurretBase previousPrefab
 flowchart TD
     UI["FieldTurretTestController<br>Level Up·Down"] --> Catalog["FieldTurretLevelUpgradeCatalog<br>이전·다음 Prefab 조회"]
     Catalog --> Base["FieldTurretBase<br>RequestLevelChange()"]
-    Base --> Gate{"자동 활성화 미진행<br>비활성·냉각 완료?"}
+    Base --> Gate{"해금·생존·권한 확인?"}
     Gate -->|아니오| Reject["기존 터렛 유지"]
     Gate -->|예| Validate["한 단계 차이·종류 검사"]
     Validate -->|가능| Create["대상 Level Prefab<br>비활성 상태로 생성"]
@@ -570,15 +570,15 @@ flowchart TD
     Power -->|성공| Copy["RuntimeState<br>CopyForLevelChange()"]
     Copy --> Swap["기존 객체 끄기<br>새 객체 켜기"]
     Swap --> Registry["Registry에 같은 ID로<br>새 객체 등록"]
-    Registry --> Active["같은 ID·체력 비율·강화 승계<br>비활성 상태"]
+    Registry --> Active["같은 ID·체력 비율·강화·냉각 승계"]
     Active --> Event["Registry<br>LevelUpgraded·LevelDowngraded"]
 ```
 
-레벨 변경은 비활성화되고 냉각이 끝난 터렛만 이전 또는 다음 레벨 프리팹으로 교체한다. 같은 `InstanceId`, 위치, 현재 체력 비율, 세부 업그레이드 보정과 적용 이력, 사거리 표시 설정을 이전하고 새 객체는 비활성 상태로 유지한다. 활성 중에는 `RequiresDeactivation`, 꺼진 냉각 중에는 `CoolingDown`, 자동 활성화 중에는 `AutoActivationInProgress`로 거부하며 기존 객체를 유지한다. 요구 전력은 교체 시 바뀌고 예약은 다음 활성화에서 이뤄진다. 체력 비율을 유지하므로 레벨 변경만으로 전체 회복되지는 않는다. 성공하면 방향에 따라 `LevelUpgraded` 또는 `LevelDowngraded` 이벤트가 발생한다. 소비자는 같은 ID로 새 객체를 다시 조회한다. 이미 발사된 총알·미사일은 기존 발사체로 남는다.
+레벨 변경은 같은 `InstanceId`, 위치, 체력 비율, 강화 이력, 사거리 표시와 냉각 종료 시각을 새 프리팹에 넘긴다. 가동 중이었다면 새 비용으로 예약을 조정하고 전력이 부족하면 교체 후 OFF가 된다. 성공 시 `LevelUpgraded` 또는 `LevelDowngraded`가 발생한다. 소비자는 같은 ID로 스냅샷을 다시 조회한다. 이미 발사된 발사체는 유지된다.
 
-현재 레벨 변경 비용·시간, 멀티플레이 상태 동기화, 파괴된 터렛의 변경 규칙은 확정되지 않았다. 파괴된 터렛의 레벨 변경 요청은 거부한다. 제품 UI에서 변경 버튼을 노출하는 작업은 아직 별도다.
+현재 레벨 변경 비용·시간, 멀티플레이 상태 동기화, 파괴된 터렛의 변경 규칙은 확정되지 않았다. 파괴된 터렛의 레벨 변경 요청은 거부한다. 전술지도 UI는 CanModifyUpgrades로 강화 버튼을 제어한다.
 
-`FieldTurretTest`에서 활성화·피해 후 끄고 냉각이 끝나기 전에는 강화·레벨 변경이 `CoolingDown`으로 거부되는지 확인한다. 냉각 완료 뒤에는 변경이 가능해야 하며, 새 요구 전력은 다음 활성화에서 예약된다. 레벨 교체 후 같은 ID·체력 비율·보정값과 비활성 상태를 확인한다. 이 Play Mode 검증은 코드 컴파일 검사와 별개다.
+`FieldTurretTest`에서 가동·냉각 중 세부 강화와 레벨 교체가 적용되는지 확인한다. 새 객체의 ID·체력 비율·냉각 종료 시각과 가동 중 전력 예약을 비교하고 전력이 부족하면 강화 후 OFF와 기존 전력 회수를 확인한다.
 
 ### 6.2 잠금과 해금
 
@@ -807,3 +807,7 @@ flowchart TD
 ## 전원 LED 조명
 
 `FieldTurretLedIndicator`는 잠금 상태를 먼저 확인합니다. 미해금은 회색과 소등, 해금 후 ON은 초록과 초록 Light2D, OFF·파괴는 빨강과 소등입니다. 켜진 채 냉각 중이면 초록을 유지합니다. 위치는 Turret_LED_Indicator의 Transform에서 조절합니다. `FieldTurretTreeMask`는 앞쪽 나무 실루엣에 포신·LED 마스크와 LED 조명의 Self Shadow를 적용합니다.
+
+미사일 범위 피해는 원본 PR #791의 구현을 기준으로 기록했습니다.
+
+원본 `Docs/02_architecture/07_turrets/turret-system-guide.md` · 게임 main 기준 `eef7c748cbbe06295c42fc31b9e0b6718fe9defc`.

@@ -7,3 +7,9 @@
 `GameAudioConfiguration.GameplayMusic`은 낮·밤·우주선 음악 설정을 읽습니다. 필드에서는 현재 Match의 확정 환경을 따르고 우주선에서는 전용 음악을 반복합니다. 개인 메뉴와 설정을 여닫아도 곡은 계속 재생됩니다.
 
 [현재 사용할 수 있는 기능](implementation-status.md) · [CameraManager](camera-management.md)
+
+## 음소거와 Pause 음악
+
+설정은 전체·음악·효과음의 음량과 음소거를 즉시 반영합니다. 음소거를 풀면 이전 슬라이더 음량으로 돌아갑니다. `SettingsScreenPresenter`는 적용 시 `GameAudioSettings`에 두 값을 저장하고, 취소나 Escape로 닫으면 열기 전 값으로 복원합니다. `ScreenManager.IsMenuOpen`에는 Pause 위의 설정도 포함됩니다. 이 구간에 재생 중인 BGM은 감쇠와 저역 통과 필터를 적용하고, 계속하기에서 기존 재생 위치를 유지하며 복귀합니다.
+
+원본 `Docs/02_architecture/01_core/game-audio-api.md` · 게임 main 기준 `eef7c748cbbe06295c42fc31b9e0b6718fe9defc`.
