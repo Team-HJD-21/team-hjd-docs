@@ -40,3 +40,9 @@ CU 시작 영역은 도메인 14/14, 바인딩/설정 저장 6/6, 실제 Stage·
 - [Audio 현재 상태와 연결 주의](audio.md)
 - [지역·Encounter API](regions-encounters.md)
 - [공용 API](api-reference.md) · [모듈 통합 체크리스트](../integration.md)
+
+## Stage_1 협동 Player 연결
+
+Host는 현재 참가자 정보에 따라 원격 Player를 생성하고 `RegisterAuthorityPlayerActor(matchId, playerId, actor)`로 등록합니다. Client는 이동 방향과 대시 입력 순번을 보내고, Host가 해당 참가자의 입력을 검증해 위치와 체력을 확정합니다. `IPlayerInteractionActor`와 `PlayerMatchPresence`의 현장 정보는 야간 기습, 터렛 검증, 정적 점유가 함께 읽습니다. 참가자가 끊기거나 Match·Scene이 종료되면 등록을 해제합니다. 발사·스킬·장비·원격 포털·개인 성장은 별도 동기화 범위입니다.
+
+원본 `Docs/02_architecture/04_networking/network-match-api.md` · 게임 main 기준 `eef7c748cbbe06295c42fc31b9e0b6718fe9defc`.

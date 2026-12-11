@@ -60,3 +60,9 @@ WeatherManager는 지정된 MainCamera의 WeatherShaderApply를 사용하고, �
 ### Client 카운트다운
 
 HUD는 기존 `IMatchDayNightCycle.RemainingSeconds`를 읽습니다. Client는 Host가 보낸 `MatchEnvironmentSnapshot.PhaseAnchor`와 같은 Match·복원 세대의 공용 게임 시계로 남은 시간을 계산합니다. 자료가 없으면 `--:--`를 표시하고, 경계에 먼저 도달하면 0에서 다음 Host 확정을 기다립니다. 낮밤은 공용 게임 시계의 정지·배속을 따르므로 필드 전용 정지와 구분합니다. Reset은 Host 권한에서 사용합니다.
+
+## 출격 확인과 솔로 우주선 방문
+
+시작 우주선 출구의 `ISpaceshipTravel.ExitAsync` 요청은 출격 확인을 먼저 엽니다. 취소가 기본 포커스이며 Esc나 취소로 닫을 수 있습니다. 출격을 확정하면 암전 중 Stage_1을 엽니다. 진행 중인 솔로 매치에서는 필드 출입구에서 `ISpaceshipTravel.EnterAsync`로 방문할 수 있습니다. 우주선을 Additive로 열어 필드 시계만 정지하며, 같은 플레이어와 매치를 유지합니다. 출구를 이용하면 원래 필드 문 바깥으로 복귀하고 방문 씬을 정리합니다. 솔로 Pause 메뉴는 Match·Field 시계를 정지하며 설정을 위에 열어도 유지합니다. 협동의 개인 메뉴는 로컬 입력을 차단합니다.
+
+원본 `Docs/02_architecture/03_scene-flow/spaceship-travel-api.md` · 게임 main 기준 `eef7c748cbbe06295c42fc31b9e0b6718fe9defc`.
