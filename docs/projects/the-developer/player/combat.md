@@ -66,3 +66,9 @@ R은 포털 상호작용과 총기 재장전에 사용합니다. 포털이 소�
 현재 몸체와 무기는 분리 Sprite입니다. PlayerWeaponAppearance.TryGetFrame이 몸체 프레임별 무기·좌표를 조회하고 PlayerWeaponVisual이 Animator 이후 LateUpdate에 표시합니다. TryGetMuzzlePosition은 외형의 총구를 제공하며 PlayerWeaponRig가 없을 때의 기존 자세별 총구를 보완합니다. 총구 섬광·비행/명중 표시와 실제 피해 판정을 구분합니다. 실제 Unity 재생·타격 타이밍·서버 피해는 별도 검증합니다.
 
 [Player — 입력·전투·피해 목차](../player.md) · [통합 체크리스트](../integration.md)
+
+## Player 입력 소유권
+
+`PlayerInputHandler`는 현재 조작권을 가진 컨트롤러의 입력을 이동·무기·스킬에 전달합니다. 사람은 `LocalPlayerInputController`, Ally 테스트는 `AllyPlayerInputController`, Host의 원격 참가자는 `RemotePlayerInputController`를 사용합니다. 조작권이 바뀌면 이동·조준과 연사·단발 입력을 초기화합니다. Ally는 `SetIntent(move, aimPoint, attackHeld)`로 이동 방향, 월드 조준 위치와 공격 상태를 전달합니다. 원격 입력의 대시 요청은 다음 입력 프레임에 한 번 전달합니다.
+
+원본 `Docs/02_architecture/06_player/player-primary-input-api.md` · 게임 main 기준 `dacd8e5fbabd15a59aded1bc3c9b618384d6252b`.

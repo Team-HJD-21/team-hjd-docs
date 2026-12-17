@@ -45,3 +45,9 @@ Troll, BattleTroll, Treant, GreenGolem, MushroomTreant, InfectiousMushroom은 �
 원본 `Docs/02_architecture/08_encounter/enemy-system-guide.md` · 게임 main 기준 `9ce9b9b19b5e26ff4084074b639f57dffaa65161`.
 
 `GetTargetProjectionDistance()`는 런타임과 시험 스폰의 목표 투영 거리를 제공합니다. 체크포인트는 복원 위치와 타깃에서 Agent 경로를 다시 계산하며 과거 경유점·정지 플래그 자료는 형식 호환을 위해 읽습니다.
+
+## CU 주변 목표 투영
+
+`EnemyMovement.TryProjectTarget()`은 목표 피벗 주변의 보행 지점을 찾습니다. 첫 탐색이 실패하고 목표에 `ControlUnitHealth`가 있으면 반경 10으로 한 번 더 검색합니다. 시설까지 완전한 경로를 얻지 못하면 경로 갱신 시 다시 시도합니다. 실제 공격 사거리는 Collider 간 거리로 판정합니다.
+
+원본 `Docs/02_architecture/08_encounter/enemy-system-guide.md` · 게임 main 기준 `dacd8e5fbabd15a59aded1bc3c9b618384d6252b`.

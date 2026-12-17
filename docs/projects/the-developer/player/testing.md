@@ -40,3 +40,11 @@ title: Player 검증과 제한 사항
 LMB를 누른 채 UI/설치/조작 차단이 풀려도 새 클릭 전 발사하지 않는지, Space가 공격이 아닌 대시인지, 1–4/휠/Tab과 HUD 버튼이 같은 무기를 선택하는지 확인합니다. 대시 충돌·정지·쿨타임과 몸체/분리 무기 잔상, 설치 시 탈출 후 재진입 차단, 장비 표면 거리·앞뒤 표시, 포탑 창에 따른 HUD 이동을 따로 확인하세요.
 
 이 동기화는 API/사용법 갱신이며 게임 시험을 실행하지 않았습니다. 원본의 테스트 작성·컴파일·정적 프리팹 검사와 실제 PlayMode 실행/수동 조작을 구분합니다.
+
+## Ally Player 프로토타입 테스트
+
+Build Profiles에서 `Stage_1_AllyPlayerTest`와 `Stage_1_BossRoom`을 활성화하고 테스트 씬에서 Play를 시작합니다. 두 번째 `PlayerStart`에서 Ally가 스폰되면 화면의 **ALLY AI** 표시에서 현재 목표를 확인합니다. 실행 중인 분기는 생성된 Ally의 Behavior Agent를 그래프 디버그 대상으로 선택해 볼 수 있습니다. `AllyPlayerBehavior.asset`의 `Try In Order`는 왼쪽 노드부터 평가합니다.
+
+테스트에서는 체력이 낮을 때 후퇴, 피격 시 실제 공격자에게 반격, 근거리 교전이 끝난 뒤 터렛 수리와 복구, 목표가 없을 때 순찰을 확인할 수 있습니다. 점유율 100%에서는 기존 컷씬과 보스방 전환을 확인합니다. 이 흐름의 행동 순서는 테스트용 설정입니다.
+
+원본 `Docs/02_architecture/06_player/ally-player.md` · 게임 main 기준 `dacd8e5fbabd15a59aded1bc3c9b618384d6252b`.
