@@ -22,3 +22,9 @@ title: 체력과 UI 연결
 ## 공용 필드 시간의 감속
 
 `PlayerSlowEffects.ApplySlow(speedMultiplier, duration)`에 이동 배율과 남은 게임 초를 전달합니다. 감속마다 만료 시간을 따로 유지하며 일반 이동과 Dash에는 현재 가장 강한 배율 하나를 적용합니다. 필드 정지 중에는 만료가 진행되지 않습니다. `Changed(multiplier, count)`를 사용해 HUD를 갱신할 수 있습니다. Player의 체크포인트 writer는 감속별 배율과 남은 게임 초를 보관합니다.
+
+## 적 공격자 정보
+
+`EnemyDamage.TryApply()`에 공격자가 전달된 경우 실제 HP 감소 시 `PlayerInfo.DamagedByEnemy`가 해당 `EnemyHealth`를 알립니다. Ally 프로토타입은 이 이벤트로 반격 대상을 고릅니다. 발사 개체 ID가 없는 체크포인트에서 복원한 투사체는 일반 피격으로 처리합니다.
+
+원본 `Docs/02_architecture/06_player/player-health-api.md` · 게임 main 기준 `dacd8e5fbabd15a59aded1bc3c9b618384d6252b`.
