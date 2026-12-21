@@ -806,8 +806,10 @@ flowchart TD
 
 ## 전원 LED 조명
 
-`FieldTurretLedIndicator`는 잠금 상태를 먼저 확인합니다. 미해금은 회색과 소등, 해금 후 ON은 초록과 초록 Light2D, OFF·파괴는 빨강과 소등입니다. 켜진 채 냉각 중이면 초록을 유지합니다. 위치는 Turret_LED_Indicator의 Transform에서 조절합니다. `FieldTurretTreeMask`는 앞쪽 나무 실루엣에 포신·LED 마스크와 LED 조명의 Self Shadow를 적용합니다.
+`FieldTurretLedIndicator`는 잠금 상태를 먼저 확인합니다. 미해금은 회색과 소등입니다. 해금된 정상 터렛은 ON일 때 초록 표시와 초록 Light2D를 사용하고, OFF일 때 빨간 표시와 프리팹에 설정된 Light2D 색을 사용합니다. 파괴 상태에서는 빨간 표시와 소등을 적용합니다. 표시 스프라이트가 없으면 Light2D도 끕니다. 켜진 채 냉각 중이면 초록을 유지합니다. 위치는 Turret_LED_Indicator의 Transform에서 조절합니다. `FieldTurretTreeMask`는 앞쪽 나무 실루엣에 포신·LED 마스크와 LED 조명의 Self Shadow를 적용합니다.
 
 미사일 범위 피해는 원본 PR #791의 구현을 기준으로 기록했습니다.
 
 원본 `Docs/02_architecture/07_turrets/turret-system-guide.md` · 게임 main 기준 `eef7c748cbbe06295c42fc31b9e0b6718fe9defc`.
+
+LED 기준은 게임 main `3faeeb428`의 `FieldTurretLedIndicator.cs`입니다.
