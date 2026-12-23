@@ -22,7 +22,7 @@ title: Initial Stage UI 연동
 
 - 터렛은 현재 씬의 등록 ID로 선택하고, 교체 후에도 같은 ID로 새 컴포넌트를 다시 조회합니다.
 - 활성화 요청은 `FieldTurretController.RequestActivation(instanceId, shouldActivate)`로 전달하고 `FieldTurretActivationResult`를 처리합니다. UI가 전력을 미리 소비하거나 직접 상태를 바꾸지 않습니다.
-- 승급·강등은 `RequestLevelUpgrade` / `RequestLevelDowngrade`, 세부 강화는 `ApplyUpgrade` / `DowngradeUpgrade`의 결과를 표시합니다.
+- 승급·강등은 `RequestLevelUpgrade` / `RequestLevelDowngrade`의 결과를 표시합니다. 연구는 우주선의 Host 캠페인 연구 창에서 구매합니다.
 - Core 지역이 연결된 HUD는 `FieldTurretController.Regions`에서 확정된 지역 정책과 점령 셀을 읽습니다. 동적 정책은 지역 잠금 대신 활성 터렛의 점유 상태를 안내합니다.
 - 살아 있는 조작 가능 Player가 CU 상호작용 거리 안에 있을 때 `TryStartAutoActivation()`을 호출할 수 있습니다. 이는 후보·전력 재배분을 Turret Controller에 요청하는 API이며 HUD가 직접 활성 상태를 바꾸지 않습니다.
 - 선택과 조작 가능 거리를 구분합니다. 같은 씬의 활성·등록 터렛은 멀리서도 선택할 수 있고 수동 요청은 Player가 기본 상호작용 거리 10 안에 있어야 합니다. 입력 차단·일시정지·사망 중에도 수동 요청을 막습니다.
@@ -45,7 +45,7 @@ Presenter는 요청 직전에도 거리와 조작 허용 조건을 검사합니�
 
 과열 중에도 `IsActivated`와 예약 전력은 유지되고 `IsOperational`은 false입니다. 켜진 터렛의 OFF는 냉각 중에도 허용되지만, 자동 활성화 중에는 수동 OFF도 막힙니다. 꺼진 터렛은 냉각 완료 전 ON 요청이 `CoolingDown`으로 거부됩니다. 냉각 시간은 게임 시간 기준입니다.
 
-전술지도는 `CanModifyUpgrades`로 강화 가능 여부를 읽습니다. 가동·냉각·자동 활성화 중에도 조건을 충족하면 강화할 수 있습니다. 한 세부 강화 분기를 0~5단계로 조정하고, 0단계일 때만 다른 분기를 선택할 수 있습니다. 허용 여부를 버튼에 반영하되 요청 시 API 결과도 다시 확인합니다.
+전술지도는 `CanModifyUpgrades`와 대상 프리팹으로 승급·강등 버튼을 제어합니다. 캠페인 연구는 교체된 터렛의 새 기본 수치에 적용됩니다.
 
 `SnapshotChanged`는 객체 값 변경 알림에 사용하고, 이동 거리와 냉각 남은 시간처럼 시간·위치에 따라 달라지는 값은 별도로 갱신합니다. 스냅샷 이벤트만으로 냉각 종료나 이동을 감지한다고 가정하지 마세요.
 

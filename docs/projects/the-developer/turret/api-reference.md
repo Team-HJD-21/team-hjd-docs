@@ -15,7 +15,7 @@ title: 터렛 API 사용법
 | `IsCoolingDown` / `CoolingDownRemaining` | 과열 회복과 비활성화 뒤 냉각 상태 및 남은 게임 시간 조회 |
 | `IsManualOperationBlocked` | 자동 활성화 도중 수동 조작 제한 조회 |
 | `CanRepair` | 현재 터렛 상태에서 수리 API를 받을 수 있는지 조회. 입력·거리·호출자 권한 검증은 하지 않음 |
-| `CanModifyUpgrades` | 세부 강화·레벨 변경의 공통 허용 조건 |
+| `CanModifyUpgrades` | 프리팹 레벨 변경의 허용 조건 |
 | `SetLocked(bool isLocked)` | bool. 변경 여부; 잠금과 활성 상태를 구분 |
 | `ApplyDamage(int damage)` | bool. 실제 체력 변경 여부; 양수가 아닌 피해나 이미 파괴된 대상은 실패 |
 | `Restore()` | bool. 파괴 상태 복구 및 최대 체력 회복; 자동 재활성화는 아님 |
@@ -28,14 +28,12 @@ title: 터렛 API 사용법
 | `ConfigureUnlockZones(FieldTurretGridConfiguration grid, Vector2 cuPosition, int zoneCount = 4)` | 코드에서 만든 전용 Grid 설정 사용 |
 | `UnlockThroughZone(int zone)` | 지정 구역과 더 가까운 구역을 해금; 활성화나 전력 예약은 하지 않음 |
 | `TryGetUnlockZone(FieldTurretBase turret, out int zone)` | 컨트롤러가 관리하는 터렛의 현재 셀 거리 구역 조회 |
-| `ApplyUpgrade(FieldTurretUpgradeDefinition upgrade)` | `FieldTurretUpgradeResult`. 비활성·냉각 완료·자동 활성화 미진행 상태 필요 |
-| `DowngradeUpgrade(FieldTurretUpgradeDefinition upgrade)` | 같은 허용 조건; 성공 결과는 `Downgraded` |
 | `RequestLevelUpgrade(FieldTurretBase nextLevelPrefab, out FieldTurretBase upgradedTurret)` | 같은 허용 조건; 성공 결과 `Upgraded`와 교체된 컴포넌트 반환 |
 | `RequestLevelDowngrade(FieldTurretBase previousLevelPrefab, out FieldTurretBase downgradedTurret)` | 같은 허용 조건; 성공 결과 `Downgraded`와 교체된 컴포넌트 반환 |
 
 `RuntimeState`를 직접 바꾸면 컴포넌트의 전력·이벤트 처리와 어긋날 수 있습니다. 외부 변경은 위 API로 요청하세요. 업그레이드 성공 여부도 enum으로 확인하고, 프리팹 교체 성공 뒤에는 반환된 컴포넌트나 ID 재조회 결과를 사용합니다.
 
-해금되고 살아 있는 터렛은 `CanModifyUpgrades`를 기준으로 가동·냉각·자동 활성화 중에도 세부 강화와 레벨 변경을 할 수 있습니다. 가동 중에는 새 비용으로 전력 예약을 조정합니다. 추가 전력이 부족하면 강화는 적용하고 터렛을 OFF로 전환해 기존 예약을 회수합니다. 꺼진 터렛은 다음 활성화에서 새 비용을 예약합니다. 강화는 단계 0~5의 단일 분기이며 분기를 바꾸려면 현재 분기를 0으로 되돌리세요.
+해금되고 살아 있는 터렛은 가동·냉각·자동 활성화 중에도 승급·강등할 수 있습니다. 가동 중 새 비용으로 예약을 조정하며 전력이 부족하면 레벨 변경 후 OFF로 전환하고 기존 예약을 회수합니다. 기존 냉각 종료 시각은 새 프리팹으로 넘깁니다.
 
 ## Core 지역 Grid와 연결된 경우
 
@@ -155,3 +153,11 @@ ON 상태 파괴는 실제 예약량에 반환 비율을 적용해 정수 내림
 
 
 원본 `Docs/02_architecture/07_turrets/api-reference.md` · 게임 main 기준 `eef7c748cbbe06295c42fc31b9e0b6718fe9defc`.
+
+## 캠페인 연구 API
+
+우주선에서는 Host의 `FieldTurretResearchSession.TryPurchase(nodeId)`에 카탈로그의 대소문자를 구분하는 고정 ID를 넘깁니다. 구매 가능 상태와 저장 확정에 성공한 경우 세션 상태가 바뀝니다. 게스트에게는 Host 스냅샷을 읽기 전용으로 제공하며, 스냅샷은 해금된 최고 Stage, 토큰 잔액과 노드별 단계를 담습니다.
+
+출격 연동에서는 Host가 월드 복원 전에 같은 씬의 터렛 컨트롤러와 CU를 `TryApplyToField`에 넘깁니다. `FieldTurretController.TryApplyResearch`는 연구가 적용된 전력으로 활성 예약을 다시 계산하며 용량이 부족하면 전체 적용을 거부합니다. `BaseMaximumPower`는 연구 전 기본 용량입니다. Stage_1과 Initial_Stage의 제작 기본값은 500입니다.
+
+원본 `Docs/02_architecture/07_turrets/api-reference.md` · 게임 main `0cb146d224fa5efc6ed021bde003ef1cac8397f5`.

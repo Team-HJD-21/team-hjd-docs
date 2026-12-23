@@ -150,11 +150,7 @@ Editor에서 Definition을 수정하면 전체 `FieldTurretDefinition`을 검사
 | `CurrentHealth` | 현재 남아 있는 체력 | `ApplyDamage`, `Restore` |
 | `IsDestroyed` | 체력 0으로 파괴됐는지 표시 | `ApplyDamage`, `Restore` |
 | `DamageBonus` | 퍼센트 보정 후 더하는 별도 수동 공격력 보너스 | `SetDamageBonus` / `AddDamageBonus` |
-| `DamageModifierRatio` | 현재 단계의 기본 공격력 대비 보정 비율 | `ApplyUpgrade` / `DowngradeUpgrade` |
-| `PowerModifierRatio` | 현재 단계의 기본 전력 대비 보정 비율 | `ApplyUpgrade` / `DowngradeUpgrade` |
-| `RangeModifierRatio` | 기본 사거리에 더할 비율 보정의 합 | `ApplyUpgrade` |
-| `SelectedUpgradeId` | 현재 선택한 세부 경로 ID. 0단계에서는 빈 문자열 | `ApplyUpgrade` / `DowngradeUpgrade` |
-| `UpgradeLevel` | 프리팹 LV와 별개인 세부 단계 0~5 | `ApplyUpgrade` / `DowngradeUpgrade` |
+| 이전 분기 ID·단계·배율 | 저장 호환용 | 전투 계산에서 제외 |
 
 Prefab의 `_instanceId` 기본값 `0`은 **미할당**을 뜻한다. Inspector에서 ID를 수동으로 정하지 않는다. 실제 ID는 Play Mode에서 등록될 때 양수로 자동 발급된다.
 
@@ -207,7 +203,7 @@ if (FieldTurretInstanceRegistry.TryGetSnapshot(instanceId, out FieldTurretSnapsh
 
 Prefab 안의 Adapter처럼 자신의 `Transform`만 아는 소비자는 `TryGetInstanceId(transform, out int instanceId)`로 부모 터렛의 ID를 얻은 뒤 단건 조회를 사용할 수 있다. 이 보조 메서드도 터렛 컴포넌트를 반환하지 않는다.
 
-`SnapshotChanged(int instanceId)`는 등록·해제·활성화·작동 상태·체력·파괴·복구·잠금·공격력 보너스·세부 업그레이드·레벨 변경 후 발생한다. 이벤트에는 객체 참조를 싣지 않는다. 구독자는 같은 ID로 `TryGetSnapshot`을 다시 호출한다. 해제 후에는 조회가 실패한다. 레벨 변경은 프리팹이 바뀌어도 ID를 유지하므로 기존 `FieldTurretBase` 참조 대신 ID로 새 값을 조회한다. 하나의 동작에서 상태가 여러 번 바뀌면 이벤트도 여러 번 발생할 수 있으므로 횟수에 의존하지 않는다.
+`SnapshotChanged(int instanceId)`는 등록·해제·활성화·작동 상태·체력·파괴·복구·잠금·공격력 보너스·레벨 변경 후 발생한다. 이벤트에는 객체 참조를 싣지 않는다. 구독자는 같은 ID로 `TryGetSnapshot`을 다시 호출한다. 해제 후에는 조회가 실패한다. 레벨 변경은 프리팹이 바뀌어도 ID를 유지하므로 기존 `FieldTurretBase` 참조 대신 ID로 새 값을 조회한다. 하나의 동작에서 상태가 여러 번 바뀌면 이벤트도 여러 번 발생할 수 있으므로 횟수에 의존하지 않는다.
 
 기존 `TryGet`, `GetAll`, `GetActive`, `GetOperational` 및 `RegisteredInstances`는 기존 게임플레이·디버그 호출부의 호환을 위해 남아 있다. 이들은 `FieldTurretBase`를 반환하므로 새 읽기 전용 소비자에게 사용하지 않는다. 터렛 상태 변경은 별도의 기존 요청 API를 사용한다.
 
@@ -495,49 +491,11 @@ Canon 과열은 연속 사격 시간, Missile 과열은 실제 발사에 성공�
 
 ### 사거리 표시
 
-실제 탐지와 원형 Sprite는 모두 `EffectiveRange`를 사용한다. `FieldTurretBase.RefreshRangeVisual()`은 Sprite의 월드 크기와 부모 Scale을 고려해 표시 원의 지름을 `EffectiveRange × 2`로 맞춘다. 세부 업그레이드로 사거리가 변하면 바로 다시 계산한다.
+실제 탐지와 원형 Sprite는 모두 `EffectiveRange`를 사용한다. `FieldTurretBase.RefreshRangeVisual()`은 Sprite의 월드 크기와 부모 Scale을 고려해 표시 원의 지름을 `EffectiveRange × 2`로 맞춘다. 공통 탐지 연구로 사거리가 변하면 바로 다시 계산한다.
 
 ## 6. 업그레이드와 밸런스 규칙
 
-- 기본 수치 조정: Definition 에셋 수정
-- 한 판 동안 적용되는 강화·버프: `FieldTurretUpgradeDefinition`을 선택한 인스턴스의 RuntimeState에 적용
-- 계정 영구 성장: Profile/Research에서 보관하고 Match 시작 시 RuntimeState 또는 immutable `MatchConfig`로 변환
-- 발사체: 자신이 생성될 때 받은 최종 공격력만 사용
-
-`FieldTurretUpgradeDefinition`은 업그레이드 ID와 표시 이름 및 호환 가능한 `FieldTurretDefinition.Id` 목록과 Damage/Power/Range의 단계당 비율 보정을 가진다. 호환 목록이 비어 있으면 모든 터렛 Definition에 적용할 수 있다. 기존 정수 `_damageModifier`와 `_powerModifier` 필드는 제거하고 에셋 4개를 `_damageModifierRatio`와 `_powerModifierRatio`로 이전했다.
-
-```csharp
-FieldTurretUpgradeResult result = turret.ApplyUpgrade(upgradeDefinition);
-FieldTurretUpgradeResult rollback = turret.DowngradeUpgrade(upgradeDefinition);
-```
-
-```mermaid
-flowchart TD
-    UI["FieldTurretTestController<br>Spec +1 / -1"] --> Base["FieldTurretBase<br>ApplyUpgrade / DowngradeUpgrade"]
-    Base --> Gate{"해금·생존·권한 확인?"}
-    Gate -->|아니오| Reject["업그레이드 미적용"]
-    Gate -->|예| Check["ID와 호환성 검사<br>선택 경로와 0~5단계 검사"]
-    Check --> Power["FieldTurretActivationController<br>요구 전력 변경"]
-    Power --> State["FieldTurretRuntimeState<br>단계당 10% × 현재 단계"]
-    State --> Visual["FieldTurretBase<br>RefreshRangeVisual()"]
-    Visual --> Event["Registry<br>UpgradeApplied 또는 UpgradeDowngraded<br>SnapshotChanged 알림"]
-```
-
-적용 규칙은 다음과 같다.
-
-- 원본 `FieldTurretDefinition` ScriptableObject는 수정하지 않는다.
-- 선택 경로와 단계 및 보정값은 인스턴스의 `FieldTurretRuntimeState`에만 저장된다.
-- 기본 0단계에서 경로를 선택한다. 같은 경로는 `ApplyUpgrade` 호출마다 한 단계씩 최대 5단계까지 올라간다. 반대 경로 요청은 `BranchLocked`로 거부한다.
-- `DowngradeUpgrade`는 선택 경로를 한 단계 낮춘다. 0단계로 돌아오면 경로 선택을 해제해 반대 경로를 다시 선택할 수 있다.
-- 단계는 0~5로 Clamp한다. 경계에서 추가 요청은 `MinimumLevel` 또는 `MaximumLevel`을 반환하고 상태와 전력을 바꾸지 않는다. 기존 `AlreadyApplied` enum은 호환성을 위해 남겨두지만 이 경로에서는 반환하지 않는다.
-- 단계별 보정은 에셋의 1단계 보정 × 현재 단계로 재계산한다. 누적 덧셈을 되돌리는 방식이 아니므로 반복 왕복 시 사거리 오차가 쌓이지 않는다. `HasAppliedUpgrade(id)`는 현재 선택 경로에 1단계 이상 투자되어 있는지를 뜻한다.
-- 해금·생존·권한과 분기 한도를 충족하면 가동·냉각·자동 활성화 중에도 세부 업그레이드를 적용한다.
-- 가동 중에는 새 요구 전력으로 예약을 조정한다. 추가 전력이 부족하면 강화는 적용하며 터렛은 정지하고 기존 전력은 회수 대기로 이동한다.
-- 최종 Damage와 Power 및 Range는 0 미만으로 내려가지 않는다. Clamp된 최종값에서 보정량을 빼지 않고 원본 수치와 현재 단계로 다시 계산하므로 0단계에서 원래 수치로 복귀한다. 별도 최대 능력치 상한은 아직 없다.
-- 외부 조회에는 `EffectiveDamage`, `EffectivePower`, `EffectiveRange`를 사용한다.
-- 상승 성공 시 `UpgradeApplied`가 발생하고 하락 성공 시 `UpgradeDowngraded`가 발생한다. 두 경우 모두 `SnapshotChanged`가 발생한다. 스냅샷은 `SelectedUpgradeId`와 `UpgradeLevel`을 제공한다.
-
-현재 제공하는 샘플은 Canon과 Missile 각각의 `Low Power`(단계당 Damage -10% / Power -10% / Range +10%)와 `High Firepower`(단계당 Damage +10% / Power +10% / Range -10%)다. 테스트용 수치이며 실제 밸런스 확정값은 아니다. 두 경로는 서로 배타적이다. 화력 경로 5단계는 기본 대비 Damage +50% / Power +50% / Range -50%이고 절전 경로 5단계는 Damage -50% / Power -50% / Range +50%다. 현재값에 매번 0.9 또는 1.1을 곱하는 복리 방식이 아니라 현재 Definition의 기본값에 단계 × 10%를 보정한다. 따라서 LV 교체 후에도 새 Definition의 기본값에 같은 비율을 적용한다. Damage와 Power는 정수이므로 소수점은 올림한다. 기본값이 양수라면 샘플의 절전 5단계만으로 0이 되지는 않는다. 발사 속도 보정은 아직 없다. 현재 스킬트리는 인스턴스당 단일 경로이며 서로 독립적인 복수 업그레이드 트리는 지원하지 않는다.
+호스트 캠페인의 연구 스냅샷이 현재 터렛 레벨의 기본 수치에 적용된다. 이전 Low Power·High Firepower 분기와 배율은 복원 시 제거되며 승급과 별도 공격력 보너스는 유지한다.
 
 ### 6.1 레벨 승급과 다운그레이드
 
@@ -574,11 +532,11 @@ flowchart TD
     Active --> Event["Registry<br>LevelUpgraded·LevelDowngraded"]
 ```
 
-레벨 변경은 같은 `InstanceId`, 위치, 체력 비율, 강화 이력, 사거리 표시와 냉각 종료 시각을 새 프리팹에 넘긴다. 가동 중이었다면 새 비용으로 예약을 조정하고 전력이 부족하면 교체 후 OFF가 된다. 성공 시 `LevelUpgraded` 또는 `LevelDowngraded`가 발생한다. 소비자는 같은 ID로 스냅샷을 다시 조회한다. 이미 발사된 발사체는 유지된다.
+레벨 변경은 같은 `InstanceId`, 위치, 체력 비율, 연구 효과, 사거리 표시와 냉각 종료 시각을 새 프리팹에 넘긴다. 가동 중이었다면 새 비용으로 예약을 조정하고 전력이 부족하면 교체 후 OFF가 된다. 성공 시 `LevelUpgraded` 또는 `LevelDowngraded`가 발생한다. 소비자는 같은 ID로 스냅샷을 다시 조회한다. 이미 발사된 발사체는 유지된다.
 
 현재 레벨 변경 비용·시간, 멀티플레이 상태 동기화, 파괴된 터렛의 변경 규칙은 확정되지 않았다. 파괴된 터렛의 레벨 변경 요청은 거부한다. 전술지도 UI는 CanModifyUpgrades로 강화 버튼을 제어한다.
 
-`FieldTurretTest`에서 가동·냉각 중 세부 강화와 레벨 교체가 적용되는지 확인한다. 새 객체의 ID·체력 비율·냉각 종료 시각과 가동 중 전력 예약을 비교하고 전력이 부족하면 강화 후 OFF와 기존 전력 회수를 확인한다.
+`FieldTurretTest`에서 가동·냉각 중 승급·강등과 전력 예약을 확인한다. 전력이 부족하면 레벨 변경 후 OFF와 예약 회수를 확인한다.
 
 ### 6.2 잠금과 해금
 
@@ -653,7 +611,7 @@ flowchart TD
 - [ ] Prefab에 올바른 Definition이 연결되어 있다.
 - [ ] Stage 1 레벨 카탈로그의 네 경로가 실제 이전·다음 LV FieldTurretBase Prefab을 가리킨다.
 - [ ] Stage 1 Canon/Missile Prefab에 PoCTargetable과 Adapter가 함께 있다.
-- [ ] FieldTurretTest에서 활성화·피해·복구·세부 업그레이드·레벨 승급 전후 스냅샷을 ID로 재조회해 비교했다.
+- [ ] FieldTurretTest에서 활성화·피해·복구·레벨 승급 전후 스냅샷을 ID로 재조회해 비교했다.
 - [ ] `.cs`·`.asset`·Prefab의 `.meta`가 함께 존재한다.
 - [ ] `TeamHJD.Game.FieldTurrets`가 Contracts 외의 legacy assembly를 참조하지 않는다.
 - [ ] Level 스크립트에 Definition 수치가 중복 하드코딩되지 않았다.
@@ -670,7 +628,7 @@ flowchart TD
 1. `Capture Snapshot`으로 변경 전 값을 저장한다. 저장된 값은 ID별로 유지되므로 프리팹 교체 후에도 비교할 수 있다. 다시 누르면 비교 기준을 현재 값으로 바꾼다.
 2. `Activate` 후 `Lock`을 누른다. 전력이 반환되고 현재 스냅샷의 Locked가 true인지 확인한다. `Request Activate`를 눌러 결과가 `Locked`인지 확인한다.
 3. `Unlock` 후 자동 활성화되지 않는지 확인하고 직접 다시 켠다.
-4. 각 터렛의 `High Firepower` 또는 `Low Power` 옆 `+1`로 5단계까지 올린다. 반대 경로가 LOCKED로 표시되고 5단계에서 +1이 비활성화되는지 확인한다. `-1`로 0단계까지 내려 기본 수치로 돌아오는지 확인한 뒤 반대 경로를 선택한다. 현재 수치와 저장된 Before 값을 비교하고 `Show Range`로 표시 원도 확인한다. 절전 경로를 되돌릴 때 전력이 부족하면 단계가 유지되는지도 확인한다.
+4. 연구 트리에서 공통 화력을 구매하고 승급 후 새 기본 공격력에 연구가 한 번 적용되는지 확인한다.
 5. `Level Up`과 `Level Down`으로 LV1↔LV2↔LV3를 왕복한다. ID와 보정값이 유지되는지 확인한다. LV1에는 Level Down이 없고 LV3에는 Level Up이 없다.
 6. `Damage` → `Destroy` → `Request Activate` → `Restore`로 피해와 파괴 거부 및 복구를 확인한다. 복구해도 잠금 상태는 유지된다.
 7. 패널의 All / Active / Operational 개수와 ID별 현재 스냅샷을 확인한다. Before 값은 이후 상태 변화에 따라 자동으로 바뀌지 않는다.
@@ -715,8 +673,8 @@ flowchart TD
 - [ ] 각 활성 터렛의 `InstanceId`가 0이 아니며 서로 다르다.
 - [ ] Canon과 Missile을 각각 LV1→LV2→LV3으로 승급하며 발사구·공격 동작이 바뀐다.
 - [ ] Canon과 Missile을 각각 LV3→LV2→LV1로 다운그레이드할 수 있다.
-- [ ] 레벨 변경 전후 `InstanceId`, 체력 비율, 세부 업그레이드, 활성·잠금 상태가 유지된다.
-- [ ] Canon과 Missile의 High Firepower는 Range -10%이고 Low Power는 Range +10%이며 탐지 범위와 표시 원에 즉시 반영된다.
+- [ ] 레벨 변경 전후 `InstanceId`, 체력 비율, 활성·잠금 상태가 유지된다.
+- [ ] 공통 탐지 연구 적용 후 `EffectiveRange`와 표시 원을 확인한다.
 - [ ] 세부 경로는 한 단계씩 0↔5를 왕복하고 반대 경로는 0단계 복귀 전까지 선택할 수 없다.
 - [ ] 절전 경로 되돌리기에서 전력이 부족하면 단계와 수치 및 예약량이 유지된다.
 - [ ] 프리팹 레벨 변경과 파괴/복구 후에도 선택 경로와 세부 단계가 유지된다.
