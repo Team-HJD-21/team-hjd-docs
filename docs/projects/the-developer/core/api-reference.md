@@ -50,7 +50,7 @@ title: Core API 사용법
 | UnbindTurretCommands(matchId) | 같은 Match의 요청·표시 구독 정리 |
 | RegisterAuthorityPlayerActor(matchId, playerId, actualHostActor) | Host가 소유한 실제 actor 등록. 반환 lease를 교체·Despawn에 해제 |
 
-명령 종류는 SetActivation, StartAutoActivation, UpgradeLevel, DowngradeLevel, ApplyUpgrade, DowngradeUpgrade입니다. 수리·임의 피해·개체 생성 명령은 포함하지 않습니다. 같은 GUID·같은 의도는 최초 확정 결과를 재사용하며 다른 의도는 RequestConflict입니다. Accepted는 자동 작업의 시작이고 Applied는 즉시 적용입니다. 발신자는 실제 연결에서 확인하며 payload IssuerId를 인증으로 믿지 않습니다.
+명령 종류는 SetActivation, StartAutoActivation, UpgradeLevel, DowngradeLevel입니다. 수리·임의 피해·개체 생성 명령은 포함하지 않습니다. 같은 GUID·같은 의도는 최초 확정 결과를 재사용하며 다른 의도는 RequestConflict입니다. Accepted는 자동 작업의 시작이고 Applied는 즉시 적용입니다. 발신자는 실제 연결에서 확인하며 payload IssuerId를 인증으로 믿지 않습니다.
 
 Host는 실제 권위 actor의 위치·생존·CanAct와 대상 상태를 검증합니다. 정식 NetworkBinding의 상호작용 거리는 기본 10이며 Client HUD의 거리 힌트로 인증하지 않습니다. 실제 Host actor가 없는 원격 참가자는 AuthorityActorUnavailable입니다. Client가 보낸 위치/생존 값이나 PlayerStart를 권위 actor 대신 사용하지 않습니다.
 
@@ -213,3 +213,7 @@ Stage 조립부는 직접 실행과 NGO Host에 같은 Stage ID·콘텐츠 버�
 `BattlefieldPoint.DistanceSquared(from, to)`와 `from.DistanceSquaredTo(to)`는 전장 XY 평면의 직선거리 제곱을 `double`로 반환합니다. 거리 한도와 비교할 때는 한도도 제곱하세요.
 
 원본 `Docs/02_architecture/01_core/core-api-usage.md` · 게임 main 기준 `b2912c10b4273973ab35753419b564fdc593e4b7`.
+
+터렛 명령 번호 4·5는 폐기됐습니다. 기존 패킷의 강화 ID 슬롯은 비워 보내며 값이 있으면 거부됩니다.
+
+원본 `Docs/02_architecture/01_core/core-sprint-region-and-request-api.md` · 게임 main `0cb146d224fa5efc6ed021bde003ef1cac8397f5`.
